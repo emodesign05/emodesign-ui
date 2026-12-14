@@ -10,6 +10,7 @@ export type Category =
   | 'リッチ・表示'
   | 'デザイン・装飾'
   | 'CTA・コンバージョン'
+  | 'ボタン（アンカーリンク）'
   | '動き・演出'
   | '3D・高度表現'
   | '未分類';
@@ -23,6 +24,7 @@ export const CATEGORIES: { name: Category; en: string; group: '基本' | 'ハイ
   { name: 'リッチ・表示', en: 'Rich Display', group: '基本', dot: 'bg-violet-500' },
   { name: 'デザイン・装飾', en: 'Decoration', group: '基本', dot: 'bg-pink-500' },
   { name: 'CTA・コンバージョン', en: 'Conversion', group: '基本', dot: 'bg-orange-500' },
+  { name: 'ボタン（アンカーリンク）', en: 'Buttons / Links', group: 'ハイエンド', dot: 'bg-amber-500' },
   { name: '動き・演出', en: 'Motion', group: 'ハイエンド', dot: 'bg-sky-500' },
   { name: '3D・高度表現', en: '3D / WebGL', group: 'ハイエンド', dot: 'bg-rose-500' },
   { name: '未分類', en: 'Uncategorized', group: 'その他', dot: 'bg-slate-400' },
@@ -78,6 +80,17 @@ export const META: Record<string, ComponentMeta> = {
   MobileStickyCTA: { ja: 'スマホ固定CTAバー', en: 'Mobile Sticky CTA Bar', category: 'CTA・コンバージョン' },
   BookingCalendar: { ja: '予約カレンダー', en: 'Booking Calendar', category: 'CTA・コンバージョン' },
 
+  /* ---------- ハイエンドコンポーネント：ボタン（アンカーリンク）。sortKey で番号順に並べる ---------- */
+  MagneticHoverButton: { ja: 'マグネティックボタン', en: 'Magnetic Hover Button', category: 'ボタン（アンカーリンク）', sortKey: '00' },
+  RollingTextButton: { ja: 'テキストロールボタン', en: 'Rolling Text Button', category: 'ボタン（アンカーリンク）', sortKey: '01' },
+  FillHoverButton: { ja: '塗りつぶしホバーボタン', en: 'Fill Hover Button', category: 'ボタン（アンカーリンク）', sortKey: '02' },
+  ArrowSwapButton: { ja: '矢印スワップボタン', en: 'Arrow Swap Button', category: 'ボタン（アンカーリンク）', sortKey: '03' },
+  BorderDrawButton: { ja: 'ボーダードローボタン', en: 'Border Draw Button', category: 'ボタン（アンカーリンク）', sortKey: '04' },
+  GlitchButton: { ja: 'グリッチボタン', en: 'Glitch Button', category: 'ボタン（アンカーリンク）', sortKey: '05' },
+  WaveTextButton: { ja: '文字ウェーブボタン', en: 'Wave Text Button', category: 'ボタン（アンカーリンク）', sortKey: '06' },
+  LiquidButton: { ja: 'リキッドボタン', en: 'Liquid Button', category: 'ボタン（アンカーリンク）', sortKey: '07' },
+  SpotlightButton: { ja: 'スポットライトボタン', en: 'Spotlight Button', category: 'ボタン（アンカーリンク）', sortKey: '08' },
+
   /* ---------- ハイエンドコンポーネント：動き・演出 ---------- */
   LoadingCounter: { ja: 'プリローダー', en: 'Loading Counter', category: '動き・演出' },
   CurtainReveal: { ja: 'カーテンリビール', en: 'Curtain Reveal', category: '動き・演出' },
@@ -85,7 +98,6 @@ export const META: Record<string, ComponentMeta> = {
   ScrollVelocityMarquee: { ja: '速度連動無限マーキー', en: 'Scroll Velocity Marquee', category: '動き・演出' },
   DualLayerCustomCursor: { ja: 'カスタムカーソル', en: 'Dual-Layer Custom Cursor', category: '動き・演出' },
   ContextualLabelCursor: { ja: 'コンテキストカーソルラベル', en: 'Contextual Label Cursor', category: '動き・演出' },
-  MagneticHoverButton: { ja: 'マグネティックボタン', en: 'Magnetic Hover Button', category: '動き・演出' },
   InnerImageZoom: { ja: 'イメージズーム', en: 'Inner Image Zoom', category: '動き・演出' },
   AnimatedHoverUnderline: { ja: 'アンダーラインスイープ', en: 'Animated Hover Underline', category: '動き・演出' },
   HoverImagePeek: { ja: 'ホバーピーク', en: 'Hover Image Peek', category: '動き・演出' },
