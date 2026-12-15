@@ -1,8 +1,8 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentType, ErrorInfo, LazyExoticComponent, ReactNode } from 'react';
 import { ArrowUpRight, BookOpen, ChevronLeft, ChevronRight, Code2, LayoutGrid, Search, EyeOff, SlidersHorizontal, X } from 'lucide-react';
-import { CATEGORIES, getMeta } from './componentMeta';
-import type { Category } from './componentMeta';
+import { CATEGORIES, TONES, getMeta, getTone } from './componentMeta';
+import type { Category, Tone } from './componentMeta';
 import PlaygroundShell from './playground/PlaygroundShell';
 import EmbedRoot from './playground/EmbedRoot';
 import { PLAYGROUND_NAMES } from './playground/registry';
@@ -20,6 +20,7 @@ import { trackPageView } from './analytics';
  * - #/ファイル名?key=value でパラメータ指定済みのリンクを作れる / #/embed/ファイル名 はプレビューのみ（iframe 用）
  * - キー操作: [ ] で前後切り替え / G で一覧 / H でツールバー表示切替 / 一覧で / を押すと検索
  * - 一覧は日本語名＋英語名＋ファイル名を併記し、カテゴリ別にグループ表示（名称は componentMeta.ts で管理）
+ * - 「案件のトーン」（定番 / 個性 / 世界観）でも絞り込める。各カードにもトーンのバッジを出す（componentMeta.ts の TONE）
  * ========================================================= */
 
 type DemoModule = { default?: ComponentType };
@@ -171,6 +172,7 @@ const normalize = (v: string) => v.normalize('NFKC').toLowerCase().replace(/[\s�
 function IndexPage({ onSelect }: { onSelect: (name: string) => void }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | 'all'>('all');
+  const [tone, setTone] = useState<Tone | 'all'>('all');
   const searchRef = useRef<HTMLInputElement>(null);
 
   // コンポーネントから一覧へ戻ったとき：見ていたカードの位置（＝そのカテゴリのセクション）まで戻す
@@ -203,13 +205,25 @@ function IndexPage({ onSelect }: { onSelect: (name: string) => void }) {
   }, []);
 
   const q = normalize(query.trim());
-  const matched = useMemo(
+  // 検索だけで絞った一覧（トーンの件数表示に使う）
+  const searched = useMemo(
     () =>
       ENTRIES.filter(
         (e) => !q || [e.meta.ja, e.meta.en, e.name].some((v) => normalize(v).includes(q)),
       ),
     [q],
   );
+  const toneCounts = useMemo(() => {
+    const c: Partial<Record<Tone, number>> = {};
+    searched.forEach((e) => {
+      const t = getTone(e.name);
+      c[t] = (c[t] ?? 0) + 1;
+    });
+    return c;
+  }, [searched]);
+  // 検索＋トーンで絞った一覧
+  const matched = useMemo(() => searched.filter((e) => tone === 'all' || getTone(e.name) === tone), [searched, tone]);
+  const activeTone = TONES.find((t) => t.id === tone);
 
   const counts = useMemo(() => {
     const c: Partial<Record<Category, number>> = {};
@@ -221,6 +235,13 @@ function IndexPage({ onSelect }: { onSelect: (name: string) => void }) {
     ...c,
     items: matched.filter((e) => e.meta.category === c.name && (category === 'all' || category === c.name)),
   })).filter((g) => g.items.length > 0);
+
+  const toneChip = (active: boolean) =>
+    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+      active
+        ? 'bg-indigo-600 text-white'
+        : 'text-slate-500 hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'
+    }`;
 
   const chip = (active: boolean) =>
     `inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
@@ -310,6 +331,39 @@ function IndexPage({ onSelect }: { onSelect: (name: string) => void }) {
               ))}
             </ul>
           </nav>
+
+          {/* 案件のトーンで選ぶ（どのサイトにも入れられる定番か、世界観で選ぶものか） */}
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <p id="tone-label" className="shrink-0 text-[11px] font-semibold tracking-wider text-slate-400">案件のトーン</p>
+            <div role="group" aria-labelledby="tone-label" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0">
+              <button type="button" onClick={() => setTone('all')} aria-pressed={tone === 'all'} className={toneChip(tone === 'all')}>
+                すべて
+              </button>
+              {TONES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTone(tone === t.id ? 'all' : t.id)}
+                  aria-pressed={tone === t.id}
+                  title={`${t.sites} 向け`}
+                  className={toneChip(tone === t.id)}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${t.dot}`} aria-hidden />
+                  {t.label}
+                  <span className="tabular-nums opacity-60">{toneCounts[t.id] ?? 0}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* トーンの目安（選んでいるときはその説明だけ） */}
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+            {(activeTone ? [activeTone] : TONES).map((t) => (
+              <li key={t.id} className="flex items-center gap-1.5">
+                <span className={`rounded px-1.5 py-px font-semibold ${t.badge}`}>{t.short}</span>
+                {t.sites} 向け
+              </li>
+            ))}
+          </ul>
         </div>
       </header>
 
@@ -339,8 +393,10 @@ function IndexPage({ onSelect }: { onSelect: (name: string) => void }) {
 
         {groups.length === 0 && (
           <div className="py-20 text-center">
-            <p className="text-sm text-slate-500 dark:text-slate-400">「{query}」に一致するコンポーネントがありません</p>
-            <button type="button" onClick={() => { setQuery(''); setCategory('all'); }} className="mt-4 text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {query ? `「${query}」に一致するコンポーネントがありません` : 'この条件に合うコンポーネントがありません'}
+            </p>
+            <button type="button" onClick={() => { setQuery(''); setCategory('all'); setTone('all'); }} className="mt-4 text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               条件をリセット
             </button>
           </div>
@@ -386,6 +442,7 @@ function ComponentCard({ name, meta, dot, onSelect }: CardProps) {
                 調整可
               </span>
             )}
+            <ToneBadge name={name} />
             {meta.legacy && (
               <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
                 旧版
@@ -401,6 +458,17 @@ function ComponentCard({ name, meta, dot, onSelect }: CardProps) {
         />
       </span>
     </button>
+  );
+}
+
+/** カードに出すトーンのバッジ（定番 / 個性 / 世界観） */
+function ToneBadge({ name }: { name: string }) {
+  const t = TONES.find((x) => x.id === getTone(name));
+  if (!t) return null;
+  return (
+    <span title={`${t.sites} 向け`} className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${t.badge}`}>
+      {t.short}
+    </span>
   );
 }
 

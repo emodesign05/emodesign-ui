@@ -163,3 +163,108 @@ export const META: Record<string, ComponentMeta> = {
 export function getMeta(file: string): ComponentMeta {
   return META[file] ?? { ja: file, en: file, category: '未分類' };
 }
+
+/* =========================================================
+ * 案件のトーン（世界観）での選び分け
+ * - standard：どんなサイトにも入れられる定番。クリニック・士業・コーポレートでも浮かない
+ * - brand：ブランドの個性を出す。サービスサイト・ブランドサイト・ポートフォリオ向け
+ * - mood：世界観で選ぶ。エンタメ・キャンペーン・ゲーム・音楽など、演出の強さが価値になる案件向け
+ * - TONE に書いていないものは standard（基本のコンポーネントはすべて standard）
+ * ========================================================= */
+
+export type Tone = 'standard' | 'brand' | 'mood';
+
+export const TONES: { id: Tone; label: string; short: string; sites: string; dot: string; badge: string }[] = [
+  {
+    id: 'standard',
+    label: 'どんなサイトにも',
+    short: '定番',
+    sites: 'クリニック・士業・コーポレート・採用',
+    dot: 'bg-teal-500',
+    badge: 'bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300',
+  },
+  {
+    id: 'brand',
+    label: '個性を出す',
+    short: '個性',
+    sites: 'サービス・ブランド・ポートフォリオ・SaaS',
+    dot: 'bg-violet-500',
+    badge: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+  },
+  {
+    id: 'mood',
+    label: '世界観で選ぶ',
+    short: '世界観',
+    sites: 'エンタメ・キャンペーン・ゲーム・音楽',
+    dot: 'bg-fuchsia-500',
+    badge: 'bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-300',
+  },
+];
+
+export const TONE: Record<string, Tone> = {
+  /* ---------- ボタン（アンカーリンク） ---------- */
+  MagneticHoverButton: 'brand',
+  WaveTextButton: 'brand',
+  GlitchButton: 'mood',
+  LiquidButton: 'mood',
+  SpotlightButton: 'mood',
+
+  /* ---------- デザイン・装飾 ---------- */
+  GlassmorphismCard: 'brand',
+
+  /* ---------- 動き・演出 ---------- */
+  LoadingCounter: 'brand',
+  CurtainReveal: 'brand',
+  StaggeredTextReveal: 'brand',
+  ScrollVelocityMarquee: 'brand',
+  DualLayerCustomCursor: 'brand',
+  ContextualLabelCursor: 'brand',
+  HoverImagePeek: 'brand',
+  TiltCard3D: 'brand',
+  CircleClipMenu: 'brand',
+  ScrollParallaxLayers: 'brand',
+  StickyHeroOverlap: 'brand',
+  ClipPathImageReveal: 'brand',
+  OrganicMeshGradient: 'brand',
+  MagicScroll: 'brand',
+  PinnedHorizontalScroll: 'brand',
+  ScrollImageSequence: 'brand',
+  StickyCardStack: 'brand',
+  ScrollTextFill: 'brand',
+  SVGPathDraw: 'brand',
+  SpotlightCard: 'brand',
+  RotatingCircularText: 'brand',
+  SharedElementTransition: 'brand',
+  ExpandingGallery: 'brand',
+  VideoHeroModal: 'brand',
+  FlipCard3D: 'brand',
+  VariableFontHover: 'brand',
+  SplitScreenScroll: 'brand',
+  ScrollColorVeil: 'mood',
+  MultiLayerFog: 'mood',
+  FilmGrainOverlay: 'mood',
+  WaterRippleCanvas: 'mood',
+  ZoomThroughHero: 'mood',
+  TextScramble: 'mood',
+  ImageTrailCursor: 'mood',
+  GooeyBlobs: 'mood',
+  GlitchText: 'mood',
+  BlobMorph: 'mood',
+
+  /* ---------- 3D・高度表現 ---------- */
+  ProductViewer360: 'brand',
+  SplineSceneWrapper: 'brand',
+  InteractiveParticleNetwork: 'brand',
+  Interactive3DCanvasHero: 'mood',
+  ScrollDriven3DScene: 'mood',
+  HoverImageDistortion: 'mood',
+  ShaderGradientBackground: 'mood',
+  ParticleTextMorph: 'mood',
+  VelocityWebGLGallery: 'mood',
+  GlassRefractionHero: 'mood',
+  InkFluidCursor: 'mood',
+};
+
+export function getTone(file: string): Tone {
+  return TONE[file] ?? 'standard';
+}
