@@ -313,8 +313,7 @@ function IndexPage({ onSelect }: { onSelect: (name: string) => void }) {
             </label>
           </div>
 
-          <nav aria-label="カテゴリ" className="-mx-4 mt-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <ul className="flex gap-2 pb-1">
+          <ScrollRow label="カテゴリ" activeKey={category} className="mt-5">
               <li>
                 <button type="button" onClick={() => setCategory('all')} aria-pressed={category === 'all'} className={chip(category === 'all')}>
                   すべて <span className="tabular-nums opacity-60">{matched.length}</span>
@@ -329,10 +328,9 @@ function IndexPage({ onSelect }: { onSelect: (name: string) => void }) {
                   </button>
                 </li>
               ))}
-            </ul>
-          </nav>
+          </ScrollRow>
 
-          {/* 案件のトーンで選ぶ（どのサイトにも入れられる定番か、世界観で選ぶものか） */}
+          {/* 案件のトーンで選ぶ（定番で安心なものか、個性を出すものか、世界観で選ぶものか） */}
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
             <p id="tone-label" className="shrink-0 text-[11px] font-semibold tracking-wider text-slate-400">案件のトーン</p>
             <div role="group" aria-labelledby="tone-label" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0">
@@ -345,7 +343,7 @@ function IndexPage({ onSelect }: { onSelect: (name: string) => void }) {
                   type="button"
                   onClick={() => setTone(tone === t.id ? 'all' : t.id)}
                   aria-pressed={tone === t.id}
-                  title={`${t.sites} 向け`}
+                  title={`${t.desc}。${t.sites} 向け`}
                   className={toneChip(tone === t.id)}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${t.dot}`} aria-hidden />
@@ -360,7 +358,7 @@ function IndexPage({ onSelect }: { onSelect: (name: string) => void }) {
             {(activeTone ? [activeTone] : TONES).map((t) => (
               <li key={t.id} className="flex items-center gap-1.5">
                 <span className={`rounded px-1.5 py-px font-semibold ${t.badge}`}>{t.short}</span>
-                {t.sites} 向け
+                {activeTone ? `${t.desc}。${t.sites} 向け` : `${t.sites} 向け`}
               </li>
             ))}
           </ul>
@@ -466,7 +464,7 @@ function ToneBadge({ name }: { name: string }) {
   const t = TONES.find((x) => x.id === getTone(name));
   if (!t) return null;
   return (
-    <span title={`${t.sites} 向け`} className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${t.badge}`}>
+    <span title={`${t.desc}。${t.sites} 向け`} className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${t.badge}`}>
       {t.short}
     </span>
   );
@@ -615,5 +613,75 @@ function Viewer({ current, search, go }: { current: string | null; search: strin
         />
       )}
     </>
+  );
+}
+
+/* 横に並ぶチップの行。はみ出したら横スクロール（スマホはスワイプ、PCは左右の矢印・ホイール・トラックパッド）
+ * - 端にフェードと矢印を出して、まだ続きがあることを見せる
+ * - 縦ホイールも横スクロールに変える（マウスでも送れるように）
+ * - 選んだチップ（activeKey が変わったとき）は見える位置までスクロール */
+function ScrollRow({ label, activeKey, className = '', children }: { label: string; activeKey?: string; className?: string; children: ReactNode }) {
+  const ref = useRef<HTMLUListElement>(null);
+  const [edge, setEdge] = useState({ left: false, right: false });
+
+  const update = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    setEdge({ left: el.scrollLeft > 2, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 });
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    const onWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener('wheel', onWheel);
+    };
+  }, [update]);
+
+  useEffect(() => {
+    const el = ref.current;
+    const active = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!el || !active) return;
+    const l = active.offsetLeft - el.offsetLeft;
+    if (l < el.scrollLeft || l + active.offsetWidth > el.scrollLeft + el.clientWidth) {
+      el.scrollTo({ left: l - el.clientWidth / 2 + active.offsetWidth / 2, behavior: 'smooth' });
+    }
+  }, [activeKey]);
+
+  const step = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.7, behavior: 'smooth' });
+  const arrow =
+    'absolute top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:text-slate-900 sm:flex dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white';
+  const fade = 'pointer-events-none absolute inset-y-0 z-[5] w-16 from-slate-50 to-transparent transition-opacity dark:from-slate-950';
+
+  return (
+    <nav aria-label={label} className={`relative -mx-4 sm:mx-0 ${className}`}>
+      <ul ref={ref} onScroll={update} className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:px-0 [&::-webkit-scrollbar]:hidden">
+        {children}
+      </ul>
+      <div aria-hidden className={`${fade} left-0 bg-gradient-to-r ${edge.left ? 'opacity-100' : 'opacity-0'}`} />
+      <div aria-hidden className={`${fade} right-0 bg-gradient-to-l ${edge.right ? 'opacity-100' : 'opacity-0'}`} />
+      {edge.left && (
+        <button type="button" onClick={() => step(-1)} aria-label={`${label}を左へ送る`} className={`${arrow} -left-1`}>
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+      )}
+      {edge.right && (
+        <button type="button" onClick={() => step(1)} aria-label={`${label}を右へ送る`} className={`${arrow} -right-1`}>
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      )}
+    </nav>
   );
 }

@@ -166,7 +166,7 @@ export function getMeta(file: string): ComponentMeta {
 
 /* =========================================================
  * 案件のトーン（世界観）での選び分け
- * - standard：どんなサイトにも入れられる定番。クリニック・士業・コーポレートでも浮かない
+ * - standard：定番で安心。派手さはないが、どんなサイトにも入れやすく使いやすい。クリニック・士業・コーポレートでも浮かない
  * - brand：ブランドの個性を出す。サービスサイト・ブランドサイト・ポートフォリオ向け
  * - mood：世界観で選ぶ。エンタメ・キャンペーン・ゲーム・音楽など、演出の強さが価値になる案件向け
  * - TONE に書いていないものは standard（基本のコンポーネントはすべて standard）
@@ -174,11 +174,12 @@ export function getMeta(file: string): ComponentMeta {
 
 export type Tone = 'standard' | 'brand' | 'mood';
 
-export const TONES: { id: Tone; label: string; short: string; sites: string; dot: string; badge: string }[] = [
+export const TONES: { id: Tone; label: string; short: string; desc: string; sites: string; dot: string; badge: string }[] = [
   {
     id: 'standard',
-    label: 'どんなサイトにも',
+    label: '定番で安心',
     short: '定番',
+    desc: '派手さはないけれど、使いやすくどこにでもなじむ',
     sites: 'クリニック・士業・コーポレート・採用',
     dot: 'bg-teal-500',
     badge: 'bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300',
@@ -187,6 +188,7 @@ export const TONES: { id: Tone; label: string; short: string; sites: string; dot
     id: 'brand',
     label: '個性を出す',
     short: '個性',
+    desc: '動きでさりげなくブランドらしさを足す',
     sites: 'サービス・ブランド・ポートフォリオ・SaaS',
     dot: 'bg-violet-500',
     badge: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
@@ -195,6 +197,7 @@ export const TONES: { id: Tone; label: string; short: string; sites: string; dot
     id: 'mood',
     label: '世界観で選ぶ',
     short: '世界観',
+    desc: '演出の強さそのものが見せ場になる',
     sites: 'エンタメ・キャンペーン・ゲーム・音楽',
     dot: 'bg-fuchsia-500',
     badge: 'bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-300',
